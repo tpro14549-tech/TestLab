@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      width: 300px;
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1115;
+      color: #e8ecf2;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    h2 { margin: 0; font-size: 1rem; }
+    .settings-btn {
+      background: transparent;
+      border: 1px solid #2a2f3a;
+      color: #8b94a5;
+      font-size: 0.75rem;
+      padding: 4px 8px;
+    }
+    .notice {
+      display: none;
+      background: #201a16;
+      border: 1px solid #f38020;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+      color: #f6c294;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #232834;
+    }
+    .name { text-transform: capitalize; font-size: 0.9rem; }
+    .status { font-size: 0.75rem; color: #8b94a5; margin-left: 6px; }
+    .status.err { color: #f87171; }
+    button {
+      background: #181b22;
+      color: #e8ecf2;
+      border: 1px solid #2a2f3a;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    button:hover { border-color: #f38020; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    #syncAll {
+      width: 100%;
+      margin-top: 12px;
+      background: #f38020;
+      color: #111;
+      font-weight: 600;
+      border-color: #f38020;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>PinDock Sync</h2>
+    <button class="settings-btn" id="openSettings">Settings</button>
+  </div>
+  <div class="notice" id="configNotice">
+    Set your Worker URL and Sync Secret in Settings before syncing.
+  </div>
+  <div id="platforms"></div>
+  <button id="syncAll">Sync All Platforms</button>
+  <script src="popup.js"></script>
+</body>
+</html>

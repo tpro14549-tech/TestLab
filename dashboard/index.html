@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PinDock — Saved Bookmarks Hub</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3a;
+      --text: #e8ecf2;
+      --muted: #8b94a5;
+      --accent: #f38020;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      max-width: 1050px;
+      margin-inline: auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .worker-config {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .worker-config input {
+      width: 280px;
+      min-width: 180px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+    .platforms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .p-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+    .p-card.active { border-color: var(--accent); background: #201a16; }
+    .p-card .name { font-weight: 600; text-transform: capitalize; font-size: 0.95rem; }
+    .p-card .count { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    input {
+      flex: 1;
+      min-width: 200px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+    }
+    .btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      color: #111;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      display: grid;
+      grid-template-columns: 36px 64px 1fr;
+      gap: 12px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .num { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+    .thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; background: #222630; }
+    .title { font-weight: 600; color: var(--text); text-decoration: none; display: block; margin-bottom: 4px; }
+    .title:hover { color: var(--accent); }
+    .meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .tag { background: #232834; color: #b7c2d6; padding: 2px 7px; border-radius: 999px; font-size: 0.75rem; }
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .ai-bar {
+      margin-top: 24px;
+      padding: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .status-msg { font-size: 0.82rem; color: var(--accent); margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PinDock</h1>
+    <div class="worker-config">
+      <input id="workerInput" type="url" placeholder="https://your-worker.workers.dev" />
+      <button class="btn" id="saveWorkerBtn">Connect</button>
+    </div>
+  </header>
+
+  <div class="platforms" id="platforms"></div>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Filter by title, #tag, author, or collection..." />
+    <button class="btn primary" id="exportBtn">Download .md</button>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="ai-bar">
+    <span style="font-size:0.9rem;color:var(--muted);margin-right:6px;">Export .md &amp; copy prompt, then open in:</span>
+    <button class="btn" data-ai="https://claude.ai/new">Claude</button>
+    <button class="btn" data-ai="https://chatgpt.com/">ChatGPT</button>
+    <button class="btn" data-ai="https://gemini.google.com/app">Gemini</button>
+    <button class="btn" data-ai="https://notebooklm.google.com/">NotebookLM</button>
+    <button class="btn" data-ai="https://grok.com/">Grok</button>
+    <button class="btn" data-ai="https://chat.deepseek.com/">DeepSeek</button>
+    <button class="btn" data-ai="https://kimi.moonshot.cn/">Kimi</button>
+    <span class="status-msg" id="aiStatus"></span>
+  </div>
+
+  <script>
+    const DEFAULT_WORKER_URL = "https://pindock-worker.your-subdomain.workers.dev";
+    const PLATFORMS = ["all", "reddit", "x", "facebook", "instagram", "youtube", "tiktok", "pinterest"];
+    const AI_PROMPT =
+      "I attached my exported saved bookmarks (saved-bookmarks.md) across my social platforms.\n" +
+      "1. Group these items into 5–8 clear learning or interest topics with item counts for each.\n" +
+      "2. Highlight any recurring themes or skills I am trying to learn, and point out obvious knowledge gaps.\n" +
+      "3. Ask me which 1–2 topics to turn into a structured study plan or quiz.";
+
+    let activePlatform = "all";
+    let allItems = [];
+
+    function getWorkerUrl() {
+      return (localStorage.getItem("pindock_worker_url") || DEFAULT_WORKER_URL).replace(/\/+$/, "");
+    }
+
+    const workerInput = document.getElementById("workerInput");
+    workerInput.value = getWorkerUrl();
+
+    document.getElementById("saveWorkerBtn").addEventListener("click", () => {
+      const val = workerInput.value.trim().replace(/\/+$/, "");
+      if (val) {
+        localStorage.setItem("pindock_worker_url", val);
+        load();
+      }
+    });
+
+    async function load() {
+      const workerUrl = getWorkerUrl();
+      const qs = activePlatform === "all" ? "" : `?platform=${encodeURIComponent(activePlatform)}`;
+
+      try {
+        const res = await fetch(`${workerUrl}/api/bookmarks${qs}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        allItems = data.items || [];
+        renderPlatforms(data.counts || []);
+        renderList();
+      } catch (err) {
+        allItems = [];
+        renderPlatforms([]);
+        document.getElementById("list").innerHTML =
+          `<div class="empty">Could not reach Worker at <code>${escapeHtml(workerUrl)}</code>. ` +
+          `Enter your deployed or local Worker URL above and click Connect.</div>`;
+      }
+    }
+
+    function renderPlatforms(counts) {
+      const map = Object.fromEntries(counts.map((c) => [c.platform, c.count]));
+      const total = counts.reduce((sum, c) => sum + c.count, 0);
+      document.getElementById("platforms").innerHTML = PLATFORMS.map((p) => `
+        <button class="p-card ${p === activePlatform ? "active" : ""}" onclick="selectPlatform('${p}')">
+          <div class="name">${p}</div>
+          <div class="count">${p === "all" ? total : (map[p] || 0)} saved</div>
+        </button>
+      `).join("");
+    }
+
+    function renderList() {
+      const workerUrl = getWorkerUrl();
+      const q = document.getElementById("search").value.toLowerCase();
+      const filtered = allItems.filter((item) =>
+        `${item.title} ${item.tags} ${item.collection} ${item.author}`.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        document.getElementById("list").innerHTML = `<div class="empty">No bookmarks found.</div>`;
+        return;
+      }
+
+      document.getElementById("list").innerHTML = filtered.map((item, idx) => {
+        let tags = [];
+        try { tags = JSON.parse(item.tags || "[]"); } catch {}
+        const thumb = item.r2_thumb_key
+          ? `${workerUrl}/api/thumb/${item.r2_thumb_key}`
+          : item.thumbnail_url;
+        const fallback = item.thumbnail_url || "";
+
+        return `
+          <div class="row">
+            <div class="num">${idx + 1}</div>
+            <img class="thumb" src="${escapeHtml(thumb || "")}" onerror="if(this.src!=='${escapeHtml(fallback)}')this.src='${escapeHtml(fallback)}'" alt="" loading="lazy" />
+            <div>
+              <a class="title" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a>
+              <div class="meta">
+                <span>${escapeHtml(item.platform)}</span>
+                ${item.author ? `<span>• ${escapeHtml(item.author)}</span>` : ""}
+                ${item.collection ? `<span>• ${escapeHtml(item.collection)}</span>` : ""}
+                ${tags.map((t) => `<span class="tag">#${escapeHtml(t)}</span>`).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.selectPlatform = (p) => { activePlatform = p; load(); };
+    document.getElementById("search").addEventListener("input", renderList);
+
+    function triggerExport() {
+      const qs = activePlatform === "all" ? "" : `?platform=${encodeURIComponent(activePlatform)}`;
+      window.open(`${getWorkerUrl()}/api/export${qs}`, "_blank");
+    }
+
+    document.getElementById("exportBtn").addEventListener("click", triggerExport);
+    document.querySelectorAll("[data-ai]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(AI_PROMPT);
+          document.getElementById("aiStatus").textContent = "Prompt copied & .md downloading";
+        } catch {
+          document.getElementById("aiStatus").textContent = ".md downloading";
+        }
+        triggerExport();
+        window.open(btn.dataset.ai, "_blank");
+      });
+    });
+
+    function escapeHtml(s = "") {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[c]));
+    }
+
+    load();
+  </script>
+</body>
+</html>
